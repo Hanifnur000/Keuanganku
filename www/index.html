@@ -272,7 +272,7 @@ $("m-go").onclick=function(){
 $("reset").onclick=function(){if(confirm("Hapus semua transaksi dan investasi?")){S={tx:[],inv:[]};save();all()}};
 $("theme").onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
 
-var APP_VER="1.1.0";
+var APP_VER="1.1.1";
 $("ver-info").textContent="Versi terpasang: "+APP_VER;
 try{$("up-repo").value=localStorage.getItem("kq_repo")||""}catch(e){}
 function newer(a,b){var x=a.split("."),y=b.split(".");for(var i=0;i<3;i++){var m=+x[i]||0,n=+y[i]||0;if(m!==n)return m>n}return false}
