@@ -12,4 +12,4 @@ Semua langkah bisa dilakukan lewat browser, tanpa Android Studio.
 ## Memperbarui aplikasi
 1. Ubah `www/index.html` (atau minta Claude membuatkan versi barunya), lalu **naikkan angka versi** pada baris `var APP_VER="1.0.0";`, misalnya menjadi `1.1.0`.
 2. Simpan (commit) di GitHub. Build berjalan otomatis dan membuat rilis baru.
-3. Di aplikasi: tab **Excel/CSV > Pengaturan & update aplikasi**, isi `namaanda/keuanganku`, tekan **Cek update**, unduh APK baru, lalu buka untuk memperbarui. Data tidak hilang karena tanda tangan aplikasi sama.
+3. Di aplikasi: tab **Data > Pengaturan & update aplikasi**, isi `namaanda/keuanganku`, tekan **Cek update**, unduh APK baru, lalu buka untuk memperbarui. Data tidak hilang karena tanda tangan aplikasi sama.
