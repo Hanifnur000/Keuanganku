@@ -1,1 +1,10 @@
-{"appId":"com.keuanganku.app","appName":"Keuanganku","webDir":"www"}
+{
+ "appId": "com.keuanganku.app",
+ "appName": "Keuanganku",
+ "webDir": "www",
+ "plugins": {
+  "CapacitorHttp": {
+   "enabled": true
+  }
+ }
+}
