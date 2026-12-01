@@ -127,6 +127,16 @@ nav button.on{color:var(--brand);background:var(--chip)}
     <button class="btn alt" id="bk-go">Buat cadangan terenkripsi</button><button class="btn alt" data-copy="bk-out">Salin cadangan</button>
     <label for="rs-in">Pulihkan dari cadangan</label><textarea id="rs-in"></textarea>
     <label for="rs-pin">PIN cadangan</label><input id="rs-pin" type="password"><button class="btn" id="rs-go">Pulihkan data</button></div>
+  <div class="card" style="margin-top:12px"><b>Cadangan lewat email & pemulihan</b><br><small id="bk-last"></small><br><small>Sangat disarankan mengaktifkan PIN dulu (kartu Keamanan di bawah) agar berkas cadangan terenkripsi. Tanpa PIN, cadangan berupa teks biasa.</small>
+    <button class="btn" id="em-share">Kirim cadangan sebagai lampiran email</button>
+    <label for="em-to">Email tujuan (untuk opsi isi teks)</label><input id="em-to" type="email" placeholder="emailanda@gmail.com" autocapitalize="none">
+    <button class="btn alt" id="em-mail">Kirim ke email tersebut (isi teks)</button>
+    <button class="btn alt" id="em-copy">Salin cadangan</button>
+    <label for="im-file">Pulihkan: pilih berkas cadangan</label><input id="im-file" type="file" accept=".json,.txt,text/plain,application/json">
+    <label for="im-txt">atau tempel isi cadangan</label><textarea id="im-txt"></textarea>
+    <label for="im-pin">PIN cadangan (jika terenkripsi)</label><input id="im-pin" type="password" autocomplete="off">
+    <label for="im-mode">Cara memulihkan</label><select id="im-mode"><option value="merge">Gabungkan dengan data sekarang (lewati duplikat)</option><option value="replace">Ganti semua data sekarang</option></select>
+    <button class="btn" id="im-go">Pulihkan data</button></div>
   <div class="card" style="margin-top:12px"><b>Impor mutasi bank / e-wallet</b><br><small>Ekspor mutasi dari aplikasi bank Anda sebagai CSV, lalu pilih berkas atau tempel isinya. Kategori ditebak otomatis dan bisa diubah lewat tombol Edit.</small>
     <label for="mb-file">Berkas CSV</label><input id="mb-file" type="file" accept=".csv,.txt,text/csv,text/plain">
     <label for="mb-txt">atau tempel isi CSV</label><textarea id="mb-txt"></textarea>
@@ -196,7 +206,7 @@ function analytics(){
  var mx=Math.max.apply(null,b.concat([1])),lbl=per<=7?"per hari":per<=30?"per 5 hari":"per bulan";
  var bars=b.map(function(v){return'<div class="b"><i style="height:'+Math.round(v/mx*100)+'%" title="'+rp(v)+'"></i></div>'}).join("");
  var seg=[[7,"7 hari"],[30,"30 hari"],[90,"3 bulan"],[365,"12 bulan"]].map(function(p){return'<button data-per="'+p[0]+'"'+(p[0]===per?' class="on"':'')+'>'+p[1]+'</button>'}).join("");
- return budAlert()+'<h2>Alokasi aset</h2><div class="card">'+pie(pf.filter(function(x){return x[1]>0}))+'</div><h2>Pengeluaran per periode</h2><div class="seg4">'+seg+'</div><div class="card" style="margin-top:10px"><div class="grid" style="margin:0 0 10px"><div><small>Pengeluaran</small><b class="out num">'+rp(ex)+'</b></div><div><small>Pemasukan</small><b class="in num">'+rp(inc)+'</b></div></div><small>Pengeluaran '+lbl+'</small><div class="bars">'+bars+'</div></div><h2>Pengeluaran per kategori</h2><div class="card">'+pie(cat)+'</div>'}
+ return nag()+budAlert()+'<h2>Alokasi aset</h2><div class="card">'+pie(pf.filter(function(x){return x[1]>0}))+'</div><h2>Pengeluaran per periode</h2><div class="seg4">'+seg+'</div><div class="card" style="margin-top:10px"><div class="grid" style="margin:0 0 10px"><div><small>Pengeluaran</small><b class="out num">'+rp(ex)+'</b></div><div><small>Pemasukan</small><b class="in num">'+rp(inc)+'</b></div></div><small>Pengeluaran '+lbl+'</small><div class="bars">'+bars+'</div></div><h2>Pengeluaran per kategori</h2><div class="card">'+pie(cat)+'</div>'}
 function txRow(t){
  return '<div class="row"><div class="t"><b>'+esc(t.note||t.category)+'</b><small>'+esc(t.category)+' · '+esc(t.date)+'</small></div><div style="text-align:right"><b class="num '+(t.type==="income"?"in":"out")+'">'+(t.type==="income"?"+":"-")+rp(t.amount).replace("-","")+'</b>'+
  '<button class="mini" data-edit="'+esc(t.id)+'">Edit</button> <button class="mini d" data-del="'+esc(t.id)+'" aria-label="Hapus transaksi">Hapus</button></div></div>'
@@ -245,6 +255,7 @@ $("t-save").onclick=function(){
 document.addEventListener("click",function(e){
  var d=e.target.dataset;if(!d)return;
  if(e.target.id==="b-save"){saveBud();return}
+ if(d.goto){go(d.goto);return}
  if(d.edit){startEdit(d.edit);return}
  if(d.delbud){delete bud()[d.delbud];save();all();return}
  if(d.per){per=+d.per;home();return}
@@ -272,7 +283,7 @@ $("m-go").onclick=function(){
 $("reset").onclick=function(){if(confirm("Hapus semua transaksi dan investasi?")){S={tx:[],inv:[]};save();all()}};
 $("theme").onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
 
-var APP_VER="1.1.1";
+var APP_VER="1.2.0";
 $("ver-info").textContent="Versi terpasang: "+APP_VER;
 try{$("up-repo").value=localStorage.getItem("kq_repo")||""}catch(e){}
 function newer(a,b){var x=a.split("."),y=b.split(".");for(var i=0;i<3;i++){var m=+x[i]||0,n=+y[i]||0;if(m!==n)return m>n}return false}
@@ -357,6 +368,36 @@ $("mb-file").onchange=function(){var f=this.files[0];if(!f)return;var r=new File
 $("mb-go").onclick=function(){var seen={},c=0;S.tx.forEach(function(t){seen[t.date+"|"+t.type+"|"+t.amount+"|"+t.note]=1});
  MB.forEach(function(x,i){if(seen[x.date+"|"+x.type+"|"+x.amount+"|"+x.note])return;S.tx.push({id:uid("T")+i,date:x.date,type:x.type,category:x.category,amount:x.amount,note:x.note});c++});
  MB=[];$("mb-prev").innerHTML="";$("mb-go").classList.add("hide");$("mb-txt").value="";save();all();toast(c+" transaksi diimpor (duplikat dilewati)")};
+function copyText(t){try{navigator.clipboard.writeText(t).catch(function(){})}catch(e){}var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function makeBackup(){return KEY?enc():Promise.resolve(JSON.stringify({app:"keuanganku",v:2,date:today(),tx:S.tx,inv:S.inv,budget:bud()}))}
+function lastBk(){try{return localStorage.getItem("kq_bk")||""}catch(e){return""}}
+function mark(){try{localStorage.setItem("kq_bk",today())}catch(e){}refreshBk()}
+function refreshBk(){var d=lastBk();$("bk-last").textContent=d?"Cadangan terakhir dibuat: "+d:"Belum pernah dicadangkan"}
+function nag(){if(!S.tx.length&&!S.inv.length)return"";var d=lastBk(),ds=d?days(d):999;
+ return ds>=7?'<div class="card" style="margin-top:12px;border-color:var(--gold)"><small>Pengingat cadangan</small><b>'+(d?"Terakhir dicadangkan "+ds+" hari lalu":"Data belum pernah dicadangkan")+'</b><button class="mini" data-goto="data">Cadangkan sekarang</button></div>':""}
+try{$("em-to").value=localStorage.getItem("kq_em")||""}catch(e){}
+$("em-share").onclick=function(){makeBackup().then(function(b){var C=window.Capacitor;
+ if(!(C&&C.isNativePlatform&&C.isNativePlatform())){copyText(b);mark();toast("Berbagi berkas hanya di aplikasi Android. Cadangan disalin.");return}
+ var FS=C.registerPlugin("Filesystem"),SH=C.registerPlugin("Share");
+ FS.writeFile({path:"keuanganku-cadangan-"+today()+".json",data:b,directory:"CACHE",encoding:"utf8"}).then(function(r){return SH.share({title:"Cadangan Keuanganku",text:"Cadangan data Keuanganku",url:r.uri,dialogTitle:"Kirim cadangan lewat email"})}).then(mark).catch(function(e){if(!/cancel/i.test(String(e&&e.message||e))){copyText(b);toast("Gagal membagikan berkas. Cadangan disalin ke papan klip.")}})})};
+$("em-mail").onclick=function(){var to=$("em-to").value.trim();try{localStorage.setItem("kq_em",to)}catch(e){}
+ makeBackup().then(function(b){if(b.length>20000){copyText(b);mark();toast("Data terlalu besar untuk isi email. Cadangan disalin, tempel ke email Anda.");return}
+  mark();location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent("Cadangan Keuanganku "+today())+"&body="+encodeURIComponent(b)})};
+$("em-copy").onclick=function(){makeBackup().then(function(b){copyText(b);mark();toast("Cadangan disalin")})};
+$("im-file").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$("im-txt").value=r.result;toast("Berkas dimuat")};r.readAsText(f)};
+function okTx(t){return t&&t.id&&typeof t.amount==="number"&&/^\d{4}-\d\d-\d\d/.test(t.date||"")&&(t.type==="income"||t.type==="expense")}
+function okInv(v){return v&&v.id&&typeof v.principalAmount==="number"&&typeof v.currentValue==="number"&&/^\d{4}-\d\d-\d\d/.test(v.startDate||"")}
+function applyImport(d){var c=0,tx=(d.tx||[]).filter(okTx),iv=(d.inv||[]).filter(okInv);
+ if($("im-mode").value==="replace"){if(!confirm("Ganti semua data sekarang dengan isi cadangan?"))return;S.tx=tx;S.inv=iv;S.budget=d.budget||{};c=tx.length}
+ else{var a={},b={};S.tx.forEach(function(t){a[t.id]=1});S.inv.forEach(function(v){b[v.id]=1});
+  tx.forEach(function(t){if(!a[t.id]){S.tx.push(t);c++}});iv.forEach(function(v){if(!b[v.id])S.inv.push(v)});
+  var B=bud();Object.keys(d.budget||{}).forEach(function(k){if(!(k in B))B[k]=d.budget[k]})}
+ $("im-txt").value="";$("im-pin").value="";save();all();toast(c+" transaksi dipulihkan")}
+$("im-go").onclick=function(){var t=$("im-txt").value.trim(),pin=$("im-pin").value,o;if(!t){toast("Pilih berkas atau tempel cadangan");return}
+ try{o=JSON.parse(t)}catch(e){toast("Format cadangan tidak dikenali");return}
+ var enc1=o&&o.c&&o.s&&o.i;if(enc1&&!pin){toast("Isi PIN cadangan");return}
+ (enc1?dec(t,pin).then(function(r){return r.d}):Promise.resolve(o)).then(function(d){if(!d||!Array.isArray(d.tx))throw 0;applyImport(d)}).catch(function(){toast("PIN salah atau cadangan tidak valid")})};
+refreshBk();
 $("t-shp").onclick=function(){document.querySelector('.seg button[data-t="expense"]').click();$("t-cat").value="Belanja";$("t-note").value="Shopee: ";$("t-note").focus()};
 $("pin-set").onclick=function(){var p=$("pin-new").value;if(p.length<6){toast("Minimal 6 karakter");return}
  SALT=crypto.getRandomValues(new Uint8Array(16));derive(p,SALT).then(function(k){KEY=k;$("pin-new").value="";save();toast("PIN aktif, data dienkripsi")},function(){toast("Enkripsi tidak didukung")})};
