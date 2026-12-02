@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/build-apk.yml']
+    paths: ['www/**', 'assets/**', 'package.json', 'capacitor.config.json', '.github/workflows/build-apk.yml']
 permissions:
   contents: write
 jobs:
@@ -28,6 +28,7 @@ jobs:
           keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -E "androiddebugkey|SHA-256|Keystore type"
       - run: npm install
       - run: npx cap add android
+      - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#2C5E4F' --iconBackgroundColorDark '#2C5E4F'
       - run: npx cap sync android
       - name: Atur versi dan penandatanganan
         run: |
@@ -52,9 +53,9 @@ jobs:
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Cek tanda tangan APK
         run: keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -E "Owner|SHA256" || true
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Keuanganku-$VER.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk myPocket-$VER.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VER }}
-          name: Keuanganku ${{ env.VER }}
-          files: Keuanganku-${{ env.VER }}.apk
+          name: myPocket ${{ env.VER }}
+          files: myPocket-${{ env.VER }}.apk

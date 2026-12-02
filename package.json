@@ -1,6 +1,6 @@
 {
- "name": "keuanganku",
- "version": "1.3.0",
+ "name": "mypocket",
+ "version": "1.5.0",
  "private": true,
  "dependencies": {
   "@capacitor/android": "^6.2.0",

@@ -1,6 +1,6 @@
 {
  "appId": "com.keuanganku.app",
- "appName": "Keuanganku",
+ "appName": "myPocket",
  "webDir": "www",
  "plugins": {
   "CapacitorHttp": {
