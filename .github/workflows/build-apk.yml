@@ -28,7 +28,9 @@ jobs:
           keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -E "androiddebugkey|SHA-256|Keystore type"
       - run: npm install
       - run: npx cap add android
-      - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#2C5E4F' --iconBackgroundColorDark '#2C5E4F'
+      - run: rm -f android/app/src/main/res/drawable/ic_launcher_background.xml android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+      - run: npx --yes @capacitor/assets generate --android
+      - run: cat android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml && ls -la android/app/src/main/res/mipmap-xxxhdpi/
       - run: npx cap sync android
       - name: Atur versi dan penandatanganan
         run: |
